@@ -6,9 +6,13 @@ Official implementation of **Exploratory Decoding: Navigating Continuous Behavio
 
 Kaihua Tang, Ziqing Xia, Ruijie Rao, Jinggang Zhuo, Xindong Ding, Ling Fan, and Xian-Sheng Hua
 
-![Figure 2. Repeated sampling of an advertising brief follows a few common paths. The lower panels show the resulting cluster sizes and how continuous concept exploration works.](assets/figure-2.png)
+A designer who asks for ten product ideas needs alternatives worth comparing. A language model can produce ten fluent proposals that all make essentially the same design choice. We study how to help a model explore different ideas for a single request while keeping each answer relevant and usable.
 
-**Figure 2.** Ask a model for a distinctive summer slogan and independent samples keep returning to openings such as “This summer…” and “Sip the…”. Even at temperature 2.0, the largest semantic cluster contains **42.5%** of the 100 outputs per task on average. Exploratory Decoding varies the behavioral concept that guides each answer.
+**Exploratory Decoding** learns how a design philosophy, a persona, or a writing style changes a frozen model’s responses. It represents these behaviors as vectors, explores new directions in that space, and generates an answer from each selected direction. The model can also describe a direction in words so that a second model can use it through a text API.
+
+![Independent samples of a summer advertising brief follow a few common openings. Below, a chart shows how responses cluster and a diagram illustrates the exploration of new writing styles.](assets/figure-2.png)
+
+Consider the request for an unconventional slogan for Coca-Cola’s “Cool Summer” campaign. Independent samples repeatedly open with “This summer…” or “Sip the…”. The bar chart shows how this pattern persists across tasks. Even at temperature 2.0, an average of **42.5%** of the 100 responses per task fall into that task’s largest cluster of semantically similar answers.
 
 ## Installation
 
@@ -76,7 +80,7 @@ The curated inputs are ready to use. The split shuffles task indices with seed 4
 
 The source materials include product-design requests, interview and discussion records, and advertising briefs. The optional scripts in [data/data_process](data/data_process) extract research questions and personas, expand style dictionaries, and translate ad briefs. For PersonaQA, the interview-derived teacher question pool is separate from the benchmark questions. ProDesign teachers use 100 briefs from the design collection. AdCreate teachers use briefs from the bilingual collection.
 
-**To generate teacher responses with the Table 9 prompts**, run the backbone/task preprocessor before training. It writes concept-conditioned pairs under `data/processed/`, which training reads in preference to the bundled pairs. For Llama3 on AdCreate, run both commands to cover the bilingual dictionary.
+**To generate teacher responses with the concept-conditioning prompts**, run the backbone/task preprocessor before training. It writes concept-conditioned pairs under `data/processed/`, which training reads in preference to the bundled pairs. For Llama3 on AdCreate, run both commands to cover the bilingual dictionary.
 
 ```bash
 python scripts/llama3_poster/explore_preprocess.py --devices 0
@@ -87,7 +91,7 @@ Each task has 100 seed concepts. The released configuration takes the first 50 C
 
 ## Method and evaluation
 
-![Figure 4. Learning prototypes, exploring soft prompts with ExpDecode, and transferring their behaviors through text with ExpEnhance.](assets/framework.png)
+![Learning prototypes, exploring soft prompts with ExpDecode, and transferring their behaviors through text with ExpEnhance.](assets/framework.png)
 
 **ExpDecode** learns what a frozen model does under a concept, such as a design philosophy or an interviewee’s perspective. It distills each behavior into a short soft prompt, explores new directions in the space of learned prompts, and generates an answer for each selected direction. **ExpEnhance** lets Qwen3 describe the explored directions in words. A target model can then use them through its text interface.
 
@@ -109,15 +113,15 @@ A generation run writes `task_*.json` with ordered samples and judgments, `_eval
 
 ## Results
 
-**Table 1 of the paper** reports the following test results at ten outputs per task.
+The table compares the four models on product design, persona-based question answering, and advertising copy. Each method generated ten answers per test task.
 
-![Table 1. MPCS, Dist10 and Util10 on the three benchmarks for Llama3-8B, Qwen3-8B, GPT-5.4 and Gemini-3.5-Flash.](assets/main-results.png)
+![MPCS, Dist10 and Util10 on the three benchmarks for Llama3-8B, Qwen3-8B, GPT-5.4 and Gemini-3.5-Flash.](assets/main-results.png)
 
 ### Does a larger model produce more useful alternatives?
 
-<img src="assets/figure-1b.png" alt="Figure 1(b). Util10 on AdCreate for Direct, MoC and ExpEnhance across GPT-5.4 nano, mini and full." width="530">
+<img src="assets/figure-1b.png" alt="Util10 on AdCreate for Direct, MoC and ExpEnhance across GPT-5.4 nano, mini and full." width="530">
 
-**Figure 1(b).** On the AdCreate test set, direct sampling stays near **1.50 Util₁₀** across GPT-5.4 nano, mini and full. Mixture of Concepts declines from about **1.95 to 1.86**, while ExpEnhance goes from about **1.99 to 1.94** and leads at every size. For this task, scaling the generator alone gives no consistent gain in the useful novelty of its first ten answers.
+On the AdCreate test set, direct sampling stays near **1.50 Util₁₀** across GPT-5.4 nano, mini and full. Mixture of Concepts declines from about **1.95 to 1.86**, while ExpEnhance goes from about **1.99 to 1.94** and leads at every size. For this task, scaling the generator alone gives no consistent gain in the useful novelty of its first ten answers.
 
 ## Repository layout
 
@@ -140,3 +144,13 @@ A generation run writes `task_*.json` with ordered samples and judgments, `_eval
   year      = {2027}
 }
 ```
+
+## Keywords
+
+- **Research problem** · large language models (LLMs), open-ended generation, diverse text generation, creative generation, idea exploration, semantic diversity, behavioral diversity, mode collapse, output redundancy, quality–diversity trade-off, model scaling
+- **Decoding methods** · Exploratory Decoding (ExpDecode), Exploratory Enhancement (ExpEnhance), autoregressive decoding, stochastic decoding, temperature sampling, nucleus sampling (top-p), top-k sampling, min-p sampling, p-less sampling, greedy decoding, Concept-First Diversification (CFD), Mixture of Concepts (MoC)
+- **Learning and conditioning** · behavioral prototypes, seed concepts, concept-conditioned generation, self-distillation, prompt tuning, soft prompts, virtual tokens, frozen language models, parameter-efficient tuning, identity probes, style probes, textual surrogates, in-context conditioning, cross-model transfer
+- **Space exploration and selection** · continuous behavioral spaces, latent-space exploration, vector extrapolation, density-aware sampling, nearest-neighbor search, radius calibration, principal component analysis (PCA), reconstruction error, subspace filtering, farthest-point sampling, conditioning-side selection
+- **Evaluation** · validity-aware diversity, task compliance, LLM-as-a-judge, text embeddings, mean pairwise cosine similarity (MPCS), complete-linkage clustering, semantic cluster count (Distₖ), Vendi Score, marginal novelty, patience-weighted utility (Utilₖ), decoding order, output budget, human preference evaluation
+- **Benchmarks and applications** · multilingual benchmarks, ProDesign, PersonaQA, AdCreate, product design ideation, persona-based question answering, perspective diversity, advertising copy generation, slogan generation, creative writing assistance
+- **Models** · Qwen3-8B, Llama-3-8B-Instruct, GPT-5.4, Gemini-3.5-Flash, Qwen3-Embedding-4B

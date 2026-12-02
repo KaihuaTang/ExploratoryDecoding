@@ -6,9 +6,13 @@
 
 Kaihua Tang、Ziqing Xia、Ruijie Rao、Jinggang Zhuo、Xindong Ding、Ling Fan、Xian-Sheng Hua
 
-![论文图 2。同一条广告简报的多次采样会回到少数几条生成路径；下方展示回答的语义簇分布，以及在连续概念空间中探索的思路。](assets/figure-2.png)
+设计师向大语言模型征集十个产品创意，希望看到几条值得比较的设计思路。模型给出的十份提案可能各自都通顺、切题，却反复围绕同一个构想展开。我们研究怎样让模型面对同一个开放式问题时，既能探索不同的可能，又能让每个答案都切题、可用。
 
-**图 2。** 要求模型为夏季活动写一句别出心裁的广告语，多次独立采样却反复得到“This summer…”和“Sip the…”这样的开头。即使将温度提高到 2.0，每个任务生成 100 个回答，最大的语义簇仍平均占 **42.5%**。探索式解码从这里切入，主动改变引导每个回答的行为概念。
+**探索式解码（Exploratory Decoding）** 学习设计理念、人物视角或写作风格如何改变冻结模型的回答方式，将这些行为表示为向量。模型可以在这个空间中探索新的方向，再沿选中的方向分别作答。探索到的方向也可以用文字描述，供只能通过文本接口调用的模型使用。
+
+![面对同一条夏季广告简报，独立采样的文案反复出现相似开头。下方展示回答的语义簇分布，以及探索新写作风格的思路。](assets/figure-2.png)
+
+以可口可乐的“Cool Summer”夏季广告为例，即使明确要求广告语别出心裁，多次独立采样仍反复出现“This summer…”或“Sip the…”这样的开头。从左下角的柱状图可以看到，即使把采样温度提高到 2.0，每个任务生成 100 个回答，平均仍有 **42.5%** 的回答落入该任务最大的语义簇。
 
 ## 环境配置
 
@@ -76,7 +80,7 @@ python scripts/gemini_persona/explore_sampling_pselect.py --output_folder paper_
 
 源数据包括产品设计请求、访谈与讨论记录，以及广告创作简报。[data/data_process](data/data_process) 下的脚本可提取研究问题与人物描述、扩充风格词表和翻译广告简报。PersonaQA 使用从访谈中提取的独立问题池生成教师回答。ProDesign 的教师回答使用设计集合中的 100 条简报，AdCreate 的教师回答使用双语广告集合中的简报。
 
-**使用论文表 9 的提示词生成教师回答**时，先运行对应模型和任务的预处理脚本，再训练原型。新生成的样本写入 `data/processed/`，训练优先读取该目录下的对应文件。Llama3 的 AdCreate 实验需要依次运行以下两步，以覆盖双语风格词表。
+**使用概念条件提示词生成教师回答**时，先运行对应模型和任务的预处理脚本，再训练原型。新生成的样本写入 `data/processed/`，训练优先读取该目录下的对应文件。Llama3 的 AdCreate 实验需要依次运行以下两步，以覆盖双语风格词表。
 
 ```bash
 python scripts/llama3_poster/explore_preprocess.py --devices 0
@@ -87,7 +91,7 @@ python scripts/llama3_poster/explore_training.py --device 0
 
 ## 方法与评测
 
-![论文图 4。左侧为原型学习，中间为 ExpDecode 的软提示探索，右侧为 ExpEnhance 的文本迁移。](assets/framework.png)
+![左侧为原型学习，中间为 ExpDecode 的软提示探索，右侧为 ExpEnhance 的文本迁移。](assets/framework.png)
 
 **ExpDecode** 从设计理念、受访者视角等种子概念出发，将冻结模型在各概念下的生成行为蒸馏为一组软提示原型。随后在原型所在的连续空间中外推、筛选，为每个选中的方向生成一个答案。**ExpEnhance** 则让 Qwen3 将这些方向表达为文字，使只提供文本接口的模型也能使用它们。
 
@@ -109,15 +113,15 @@ python scripts/llama3_poster/explore_training.py --device 0
 
 ## 实验结果
 
-**论文表 1** 给出了每个测试任务生成十个答案时的结果。
+下表比较了四种模型在产品设计、人物视角问答和广告创作上的表现。每种方法为每个测试任务生成十个答案。
 
-![论文表 1。Llama3-8B、Qwen3-8B、GPT-5.4 和 Gemini-3.5-Flash 在三个基准上的 MPCS、Dist10 和 Util10。](assets/main-results.png)
+![Llama3-8B、Qwen3-8B、GPT-5.4 和 Gemini-3.5-Flash 在三个基准上的 MPCS、Dist10 和 Util10。](assets/main-results.png)
 
 ### 模型更大，就能给出更多有用的新答案吗？
 
-<img src="assets/figure-1b.png" alt="论文图 1(b)。GPT-5.4 的 nano、mini 和 full 三个规模在 AdCreate 上使用直接采样、MoC 和 ExpEnhance 的 Util10。" width="530">
+<img src="assets/figure-1b.png" alt="GPT-5.4 的 nano、mini 和 full 三个规模在 AdCreate 上使用直接采样、MoC 和 ExpEnhance 的 Util10。" width="530">
 
-**图 1(b)。** 在 AdCreate 测试集上，GPT-5.4 从 nano、mini 增大到 full，直接采样的 **Util₁₀** 始终在 **1.50** 附近。MoC 从约 **1.95** 降到 **1.86**，ExpEnhance 从约 **1.99** 降到 **1.94**，在三个规模上均居首位。在这项广告创作任务中，单靠扩大生成模型，并未让前十个回答持续贡献更多有用的新意。
+在 AdCreate 测试集上，GPT-5.4 从 nano、mini 增大到 full，直接采样的 **Util₁₀** 始终在 **1.50** 附近。MoC 从约 **1.95** 降到 **1.86**，ExpEnhance 从约 **1.99** 降到 **1.94**，在三个规模上均居首位。在这项广告创作任务中，单靠扩大生成模型，并未让前十个回答持续贡献更多有用的新意。
 
 ## 代码目录
 
@@ -140,3 +144,13 @@ python scripts/llama3_poster/explore_training.py --device 0
   year      = {2027}
 }
 ```
+
+## 关键词
+
+- **研究问题** · 大语言模型（LLM）、开放式生成、多样化文本生成、创造性生成、创意探索、语义多样性、行为多样性、模式坍缩、输出冗余、质量与多样性的权衡、模型规模扩展
+- **解码方法** · 探索式解码（ExpDecode）、探索式增强（ExpEnhance）、自回归解码、随机解码、温度采样、核采样（top-p）、top-k 采样、min-p 采样、p-less 采样、贪心解码、概念优先多样化（CFD）、概念混合（MoC）
+- **原型学习与条件生成** · 行为原型、种子概念、概念条件生成、自蒸馏、提示微调、软提示、虚拟词元、冻结语言模型、参数高效微调、身份探针、风格探针、文本代理、上下文条件生成、跨模型迁移
+- **空间探索与候选选择** · 连续行为空间、潜在空间探索、向量外推、密度感知采样、近邻搜索、半径校准、主成分分析（PCA）、重构误差、子空间筛选、最远点采样、输入条件筛选
+- **评测指标与协议** · 有效性感知的多样性、任务符合度、大模型评判、文本嵌入、平均两两余弦相似度（MPCS）、完全链接聚类、语义簇数（Distₖ）、Vendi 分数、边际新颖性、用户耐心加权效用（Utilₖ）、解码顺序、输出数量预算、人工偏好评测
+- **基准与应用** · 多语言基准、ProDesign、PersonaQA、AdCreate、产品设计构思、人物视角问答、观点多样性、广告文案生成、广告语生成、辅助创意写作
+- **实验模型** · Qwen3-8B、Llama-3-8B-Instruct、GPT-5.4、Gemini-3.5-Flash、Qwen3-Embedding-4B
