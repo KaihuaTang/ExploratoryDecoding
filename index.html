@@ -23,6 +23,7 @@
   <nav class="bar" aria-label="Project navigation">
     <a class="brand" href="#top" aria-label="ExpDecode home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>ExpDecode</a>
     <div class="nav-items"><a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a></div>
+    <details class="mobile-menu" id="mobile-menu"><summary>Menu</summary><div><a href="#overview">Overview</a><a href="#method">Method</a><a href="#benchmarks">Benchmarks</a><a href="#results">Results</a><a href="#citation">Citation</a></div></details>
     <a class="repo" href="https://github.com/KaihuaTang/ExploratoryDecoding">GitHub <span aria-hidden="true">↗</span></a>
   </nav>
 </header>
@@ -46,7 +47,7 @@
   </div>
 </section>
 <section class="overview paper-section wrap" id="overview">
-  <div class="section-lead"><div><div class="section-label">Overview</div><h2>Continuous behavioral<br>space exploration</h2></div>
+  <div class="section-lead"><div><div class="section-label">Overview</div><h2>Continuous behavioral <br>space exploration</h2></div>
     <div class="prose"><p class="standfirst">Large language models often generate homogeneous outputs for open-ended tasks, limiting their ability to support idea exploration.</p>
     <p>We introduce Exploratory Decoding, a framework for diverse generation in a continuous behavioral concept space. Our key idea is to distill the model’s concept-conditioned behaviors into soft-prompt prototypes and synthesize novel behavioral directions through vector space extrapolation. For proprietary models without access to soft prompts, we introduce an in-context variant that transfers the explored behaviors through textual surrogates.</p></div>
   </div>
@@ -58,17 +59,24 @@
     </video>
     <figcaption><span><strong>Research overview</strong> &nbsp; Motivation, prototype learning and behavioral exploration.</span><a href="site/media/exploratory-decoding.mp4" download>Download video</a></figcaption>
   </figure>
+  <details class="contributions"><summary>Contributions</summary>
+    <ul>
+      <li>We characterize how sampling randomness and model scale affect valid response diversity in the evaluated open-ended tasks.</li>
+      <li>We propose ExpDecode for continuous behavioral space exploration through self-distilled soft-prompt prototypes, together with ExpEnhance for transferring the explored behaviors to proprietary models.</li>
+      <li>We introduce three multilingual benchmarks and a training-free, validity-aware evaluation protocol for diverse open-ended generation.</li>
+    </ul>
+  </details>
 </section>
 
 <section class="pale" id="motivation"><div class="paper-section wrap">
-  <div class="section-lead"><div><div class="section-label">Motivation</div><h2>Mode collapse in<br>open-ended generation</h2></div>
+  <div class="section-lead"><div><div class="section-label">Motivation</div><h2>Mode collapse in <br>open-ended generation</h2></div>
     <div class="prose"><p>Unlike tasks with a single verifiable solution, open-ended applications often require a set of mutually distinct, individually valid, and practically useful alternatives. Yet peaked token distributions steer independent samples toward a few dominant generation trajectories.</p><p>For the same advertising brief, sampled slogans repeatedly begin with “This summer…” or “Sip the…”. Across tasks, even at a temperature of 2.0, the largest semantic cluster contains <strong>42.5%</strong> of the 100 outputs per task on average. Higher temperatures also introduce more invalid outputs, exposing a persistent diversity–validity trade-off.</p></div>
   </div>
   <figure class="paper-figure"><a href="assets/figure-2.png" aria-label="Open the full-resolution illustration of mode collapse"><img loading="lazy" src="assets/figure-2.png" width="1754" height="935" alt="Decoding trajectories for a summer advertising slogan, cluster sizes under high-temperature sampling, and discrete versus continuous concept exploration."></a><figcaption>Token-level decoding trajectories, semantic cluster sizes, and exploration of a continuous concept space.</figcaption></figure>
 </div></section>
 
 <section class="paper-section wrap" id="method">
-  <div class="section-lead"><div><div class="section-label">Method</div><h2>From seed concepts<br>to soft-prompt prototypes</h2></div>
+  <div class="section-lead"><div><div class="section-label">Method</div><h2>From seed concepts <br>to soft-prompt prototypes</h2></div>
     <div class="prose"><p>Given a pool of seed concepts, ExpDecode self-distills the frozen model’s concept-conditioned behaviors into lightweight soft-prompt prototypes through prompt tuning. We flatten the concept-specific blocks into high-dimensional anchor vectors and compose new behavioral directions through latent-space extrapolation.</p></div>
   </div>
   <figure class="paper-figure"><a href="assets/framework.png" aria-label="Open the full-resolution method diagram"><img loading="lazy" src="assets/framework.png" width="1536" height="804" alt="The frozen language model learns soft-prompt prototypes. ExpDecode synthesizes and selects behavioral directions. ExpEnhance transfers explored behaviors to a target model using textual surrogates."></a><figcaption>Prototype self-distillation, direct soft-prompt conditioning with ExpDecode, and in-context transfer with ExpEnhance.</figcaption></figure>
@@ -80,7 +88,7 @@
 </section>
 
 <section class="dark-band" id="benchmarks"><div class="paper-section wrap">
-  <div class="section-lead"><div><div class="section-label">Benchmarks</div><h2>Three dimensions of<br>behavioral diversity</h2></div><div class="prose"><p>We construct three multilingual, open-ended benchmarks from real-world user data. Each captures a complementary dimension of behavioral diversity and uses a 10% validation split for hyperparameter selection.</p></div></div>
+  <div class="section-lead"><div><div class="section-label">Benchmarks</div><h2>Three dimensions of <br>behavioral diversity</h2></div><div class="prose"><p>We construct three multilingual, open-ended benchmarks from real-world user data. Each captures a complementary dimension of behavioral diversity and uses a 10% validation split for hyperparameter selection.</p></div></div>
   <div class="benches">
     <article><span class="bench-count">627 <small>briefs</small></span><h3>ProDesign</h3><p>Diversity of product-design solutions across 11 product categories.</p><small>English · Chinese · German</small></article>
     <article><span class="bench-count">137 <small>questions</small></span><h3>PersonaQA</h3><p>Diversity of perspectives grounded in 23 focus-group discussions and 48 user-research studies.</p><small>English · French · Chinese</small></article>
@@ -92,7 +100,7 @@
 <section id="results" class="ed-results" aria-labelledby="ed-results-title">
   <div class="ed-results-intro">
     <h2 id="ed-results-title">Benchmark results</h2>
-    <p>We evaluate two open-source and two proprietary language models on three multilingual benchmarks. Each method generates ten outputs per task. Diversity and utility are evaluated in the method’s native decoding order.</p>
+    <p>We evaluate two open-source and two proprietary language models on three multilingual benchmarks. Each method generates ten outputs per task. Util<sub>10</sub> is reported in each method’s native decoding order.</p>
   </div>
 
   <div class="ed-results-panel">
@@ -137,11 +145,7 @@
     </div>
     <p class="ed-table-note">Bold denotes the best reported value in each column, including ties.</p>
   </div>
-  <dl class="ed-metrics">
-    <div><dt>MPCS</dt><dd>Mean pairwise cosine similarity across all ten outputs. Lower values indicate greater semantic diversity.</dd></div>
-    <div><dt>Dist<sub>10</sub></dt><dd>Number of distinct semantic groups among valid outputs, measured by complete-linkage clustering.</dd></div>
-    <div><dt>Util<sub>10</sub></dt><dd>Discounted gains in Vendi Score as outputs are read in order. Reading stops at the first invalid or off-task output.</dd></div>
-  </dl>
+
 
   <div class="ed-scale" id="model-scale">
     <div class="ed-scale-copy">
@@ -150,7 +154,7 @@
     </div>
     <figure class="ed-scale-figure">
       <img src="assets/figure-1b.png" width="1060" height="728" loading="lazy" alt="On the AdCreate model-size sweep, ExpEnhance stays above MoC at all three GPT-5.4 sizes. Direct sampling remains near 1.5 Util₁₀.">
-      <figcaption>Figure 1(b). Output utility on the AdCreate model-size sweep within the GPT-5.4 family.</figcaption>
+      <figcaption>Output utility on the AdCreate model-size sweep within the GPT-5.4 family.</figcaption>
     </figure>
   </div>
 </section>
@@ -159,7 +163,7 @@
 <footer id="citation"><div class="paper-section wrap">
   <div class="cite-top"><div><div class="section-label">Reference</div><h2>Citation</h2></div><button class="copy" id="copy-bib" type="button">Copy BibTeX</button></div>
   <pre class="bib"><code id="bibtex">@inproceedings{tang2027exploratory,
-  title     = {Exploratory Decoding: Navigating Continuous Behavioral Spaces for Diverse Open-Ended {LLM} Generation},
+  title     = {Exploratory Decoding: Navigating Continuous Behavioral Spaces for Diverse Open-Ended LLM Generation},
   author    = {Tang, Kaihua and Xia, Ziqing and Rao, Ruijie and Zhuo, Jinggang and Ding, Xindong and Fan, Ling and Hua, Xian-Sheng},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
   year      = {2027}
