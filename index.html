@@ -36,13 +36,17 @@
       <h1 id="paper-title">Exploratory<br>Decoding</h1>
       <p class="subtitle">Navigating Continuous Behavioral Spaces for Diverse Open-Ended LLM Generation</p>
       <div class="byline">
-        <p class="authors"><span>Kaihua Tang<sup>1</sup></span>, <span>Ziqing Xia<sup>1,∗</sup></span>, <span>Ruijie Rao<sup>2</sup></span>, <span>Jinggang Zhuo<sup>2</sup></span>, <span>Xindong Ding<sup>2</sup></span>, <span>Ling Fan<sup>1,2</sup></span>, <span>Xian-Sheng Hua<sup>1</sup></span></p>
-        <p class="affiliations"><sup>1</sup> Tongji University &nbsp; <sup>2</sup> Tezign Information And Technology<br><span>∗ Corresponding author</span></p>
+        <p class="authors"><span>Kaihua Tang<sup>1</sup></span>, <span>Ziqing Xia<sup>1</sup></span>, <span>Ruijie Rao<sup>2</sup></span>, <span>Jinggang Zhuo<sup>2</sup></span>, <span>Xindong Ding<sup>2</sup></span>, <span>Ling Fan<sup>1,2</sup></span>, <span>Xian-Sheng Hua<sup>1</sup></span></p>
+        <p class="affiliations"><sup>1</sup> Tongji University &nbsp; <sup>2</sup> Tezign Information And Technology</p>
       </div>
       <div class="hero-actions"><a class="btn primary" href="assets/AAAI27_Exploratory_Decoding.pdf">Read the paper</a><a class="btn ghost" href="#video"><span class="play" aria-hidden="true"></span>Watch overview</a></div>
     </div>
     <figure class="space" aria-label="Interactive schematic of density-aware synthesis in a continuous behavioral concept space">
-      <div class="field"><canvas id="surface" aria-hidden="true"></canvas><noscript><img src="site/media/concept-space.png" alt="A schematic projection of the prototype space and an extrapolated behavioral direction"></noscript></div>
+      <div class="field">
+        <canvas id="surface" aria-hidden="true"></canvas>
+        <button id="surface-motion" class="surface-motion" type="button" hidden aria-label="Pause projection" title="Pause projection"><span aria-hidden="true"></span></button>
+        <noscript><img src="site/media/concept-space.png" alt="A schematic projection of the prototype space and an extrapolated behavioral direction"></noscript>
+      </div>
       <figcaption><span class="space-label">Behavioral concept space <small>Schematic projection</small></span><label class="gamma" for="gamma">γ <input id="gamma" type="range" min="0" max="1" value="0.72" step="0.01" aria-label="Extrapolation magnitude gamma"><output id="gamma-value" for="gamma">0.72</output></label></figcaption>
     </figure>
   </div>
@@ -164,7 +168,7 @@
 <footer id="citation"><div class="paper-section wrap">
   <div class="cite-top"><div><div class="section-label">Reference</div><h2>Citation</h2></div><button class="copy" id="copy-bib" type="button">Copy BibTeX</button></div>
   <pre class="bib"><code id="bibtex">@inproceedings{tang2027exploratory,
-  title     = {Exploratory Decoding: Navigating Continuous Behavioral Spaces for Diverse Open-Ended {LLM} Generation},
+  title     = {Exploratory Decoding: Navigating Continuous Behavioral Spaces for Diverse Open-Ended LLM Generation},
   author    = {Tang, Kaihua and Xia, Ziqing and Rao, Ruijie and Zhuo, Jinggang and Ding, Xindong and Fan, Ling and Hua, Xian-Sheng},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
   year      = {2027}

@@ -140,7 +140,7 @@ A generation run writes `task_*.json` with ordered samples and judgments, `_eval
 
 ```bibtex
 @inproceedings{tang2027exploratory,
-  title     = {Exploratory Decoding: Navigating Continuous Behavioral Spaces for Diverse Open-Ended {LLM} Generation},
+  title     = {Exploratory Decoding: Navigating Continuous Behavioral Spaces for Diverse Open-Ended LLM Generation},
   author    = {Tang, Kaihua and Xia, Ziqing and Rao, Ruijie and Zhuo, Jinggang and Ding, Xindong and Fan, Ling and Hua, Xian-Sheng},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
   year      = {2027}
