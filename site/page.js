@@ -84,7 +84,7 @@
     const farY = anchor.sy + uj.sy - ui.sy;
     top = Math.min(top, anchor.sy - 21, ui.sy - 21, uj.sy - 21, farY - 21);
     bottom = Math.max(bottom, anchor.sy + 21, farY + 5);
-    const padding = height * 0.035;
+    const padding = Math.min(height * 0.035, Math.max(0, (height - (bottom - top)) / 2));
     const dy = Math.max(padding - top, Math.min(0, height - padding - bottom));
     if (dy) {
       for (const p of points) p.sy += dy;
