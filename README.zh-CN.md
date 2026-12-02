@@ -1,0 +1,142 @@
+# Exploratory Decoding（探索式解码）
+
+[English](README.md) · **简体中文** · [论文 PDF](assets/AAAI27_Exploratory_Decoding.pdf)
+
+**Exploratory Decoding: Navigating Continuous Behavioral Spaces for Diverse Open-Ended LLM Generation** 的官方实现。论文已被 **AAAI 2027** 录用。
+
+Kaihua Tang、Ziqing Xia、Ruijie Rao、Jinggang Zhuo、Xindong Ding、Ling Fan、Xian-Sheng Hua
+
+![论文图 2。同一条广告简报的多次采样会回到少数几条生成路径；下方展示回答的语义簇分布，以及在连续概念空间中探索的思路。](assets/figure-2.png)
+
+**图 2。** 要求模型为夏季活动写一句别出心裁的广告语，多次独立采样却反复得到“This summer…”和“Sip the…”这样的开头。即使将温度提高到 2.0，每个任务生成 100 个回答，最大的语义簇仍平均占 **42.5%**。探索式解码从这里切入，主动改变引导每个回答的行为概念。
+
+## 环境配置
+
+在仓库根目录运行以下命令。论文使用 Python 3.11、PyTorch 2.10.0（CUDA 12.8）、Transformers 5.10.2 和单张 NVIDIA A100 80 GB。命令以 Bash 为例。
+
+```bash
+conda create -n expdecode python=3.11 -y
+conda activate expdecode
+python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -r requirements.txt
+```
+
+| 环境变量 | 默认值或用途 |
+| --- | --- |
+| `QWEN3_MODEL` | `Qwen/Qwen3-8B`，用于 Qwen 本地生成及 ExpEnhance 的探索阶段 |
+| `LLAMA3_MODEL` | `meta-llama/Meta-Llama-3-8B-Instruct`，需具备模型权重的访问权限 |
+| `EMBED_MODEL_PATH` | `Qwen/Qwen3-Embedding-4B`，用于文本候选选择和结果评测 |
+| `EMBED_DEVICE` | 默认 `cuda:0`，可指定另一张 GPU 运行嵌入模型 |
+| `GEMINI_API_KEY` | Gemini-3.5-Flash 评判答案的有效性和任务符合度；本地模型的生成实验也会调用该评判器 |
+| `AZURE_OPENAI_ENDPOINT`、`AZURE_OPENAI_API_KEY` | 用 Azure OpenAI 调用 GPT-5.4 时需要。部署名与模型名不同时，可设置 `AZURE_OPENAI_DEPLOYMENT` |
+
+三个模型变量也可填写本地权重目录。原型预处理和训练使用所选的本地骨干模型。生成并评判基准答案时需要 Gemini 凭据。GPT-5.4 使用 temperature 和 top-p，Azure Chat Completions 接口没有 top-k 参数。
+
+## 运行实验
+
+目录名指定骨干模型和基准，例如 `qwen3_persona` 表示用 Qwen3-8B 运行 PersonaQA。最终生成入口默认评测测试集，每个任务输出十个答案。
+
+**在 PersonaQA 上运行 ExpDecode。** 先用仓库提供的教师回答训练软提示，再用学到的原型生成答案并评测。
+
+```bash
+python scripts/qwen3_persona/explore_training.py --device 0
+python scripts/qwen3_persona/explore_sampling.py --devices 0 --output_folder paper_persona
+python utils/util_eval.py _history_qwen3_persona/_test/paper_persona
+```
+
+最后一条命令会重新读取生成结果，并复用已缓存的嵌入相似度矩阵。训练后可在生成命令中加入 `--num_prompts 1`，并指定另一个 `--output_folder` 来试跑一道题。需要调参时使用 `--split val`，默认将每个验证任务独立运行十次。
+
+**在同一批问题上运行 ExpEnhance。** 用训练好的 Qwen 原型构建一次文本代理库，各目标模型可以复用。下面的示例先用嵌入模型筛选概念，再由 Gemini 生成答案。
+
+```bash
+python -m scripts.build_surrogates --task persona --device 0
+python scripts/gemini_persona/explore_sampling_pselect.py --output_folder paper_persona
+```
+
+将 `gemini_persona` 换成 `chatgpt_persona`、`qwen3_persona` 或 `llama3_persona` 即可切换目标模型。切换基准时，先训练对应任务的 Qwen 原型，再用 `--task design` 或 `--task poster` 构建该任务的文本代理库。
+
+| 方法 | 对应模型与任务目录下的脚本 | 支持的骨干模型 |
+| --- | --- | --- |
+| 直接采样 | `baseline.py` | 全部四种 |
+| Concept-First Diversification（CFD） | `baseprompt.py` | 全部四种 |
+| Mixture of Concepts（MoC） | `promptplus.py` | 全部四种 |
+| min-p / p-less 采样 | `minp_sampling.py` / `pless_sampling.py` | Qwen3、Llama3 |
+| ExpDecode | `explore_sampling.py` | Qwen3、Llama3 |
+| ExpEnhance | `explore_sampling_pselect.py` | 全部四种 |
+
+## 基准与数据处理
+
+仓库已包含整理好的评测数据。代码用随机种子 42 打乱任务索引，将任务总数的 10% 四舍五入后分给验证集，其余分给测试集。AdCreate 按各语言的单条请求划分。
+
+| 基准 / 目录后缀 | `data/raw/` 下的评测输入 | 语言分布 | 验证 / 测试 |
+| --- | --- | --- | ---: |
+| ProDesign / `design` | `design_creative_prompts_full.json` 的 `rewritten_request` 字段 | 英语 597、中文 26、德语 4 | 63 / 564 |
+| PersonaQA / `persona` | `persona-questions.json` 中的问题列表 | 英语 84、法语 37、中文 16 | 14 / 123 |
+| AdCreate / `poster` | `poster_creative_prompts_bi.csv` 的 `user_prompt` 列 | 100 对中英文请求，覆盖 10 个产品类别 | 20 / 180 |
+
+源数据包括产品设计请求、访谈与讨论记录，以及广告创作简报。[data/data_process](data/data_process) 下的脚本可提取研究问题与人物描述、扩充风格词表和翻译广告简报。PersonaQA 使用从访谈中提取的独立问题池生成教师回答。ProDesign 的教师回答使用设计集合中的 100 条简报，AdCreate 的教师回答使用双语广告集合中的简报。
+
+**使用论文表 9 的提示词生成教师回答**时，先运行对应模型和任务的预处理脚本，再训练原型。新生成的样本写入 `data/processed/`，训练优先读取该目录下的对应文件。Llama3 的 AdCreate 实验需要依次运行以下两步，以覆盖双语风格词表。
+
+```bash
+python scripts/llama3_poster/explore_preprocess.py --devices 0
+python scripts/llama3_poster/explore_training.py --device 0
+```
+
+每个任务使用 100 个种子概念。当前配置从 AdCreate 词表中按顺序各取前 50 个中文和英文标签。每个概念准备 99 条普通教师回答和 1 条身份或风格探针样本。超过目标词元数上限的样本会被剔除。
+
+## 方法与评测
+
+![论文图 4。左侧为原型学习，中间为 ExpDecode 的软提示探索，右侧为 ExpEnhance 的文本迁移。](assets/framework.png)
+
+**ExpDecode** 从设计理念、受访者视角等种子概念出发，将冻结模型在各概念下的生成行为蒸馏为一组软提示原型。随后在原型所在的连续空间中外推、筛选，为每个选中的方向生成一个答案。**ExpEnhance** 则让 Qwen3 将这些方向表达为文字，使只提供文本接口的模型也能使用它们。
+
+| 阶段 | 默认设置 |
+| --- | --- |
+| 原型结构 | 由共享前缀、概念专属块、共享后缀构成。PersonaQA 的虚拟词元数为 2 / 8 / 2，ProDesign 和 AdCreate 为 1 / 4 / 1 |
+| 训练 | 冻结骨干模型。首先联合训练 5 轮，再逐概念细调，最多 200 步并启用早停。AdamW，峰值学习率 0.005，随机种子 42。ProDesign 的批大小为 4，目标上限为 1,536 个词元，另两项任务分别为 8 和 768 |
+| ExpDecode | 按原型到第 3 近邻的距离加权采样，将近邻差向量乘以从 [0, 1] 均匀采样的 γ 后加到锚点，并校准到采样得到的原型半径。生成 5k 个候选，按 PCA 重构误差去掉最大的 10%，再通过最远点采样选出 k 个。附录给出的 PCA 维数为 32 |
+| ExpEnhance | Qwen3-8B 通过贪心解码生成文本代理，每条最多 128 个新词元。每个任务取 k 个文本代理和 k 个种子概念，在**答案生成之前**用最远点采样选出 k 个 |
+| 生成 | k = 10，temperature = 1.0，top-p = 0.95，支持时 top-k = 100。min-p 和 p-less 基线使用 temperature = 2.0 |
+
+评测使用 Qwen3-Embedding-4B 编码**回答正文**，各项指标按任务取平均。Gemini-3.5-Flash 分别判断语言是否通顺有效、内容是否符合任务要求。
+
+- **MPCS ↓** 对所有回答两两计算余弦相似度并取均值，包括未通过评判的回答。
+- **Distₖ ↑** 对同时通过两项评判的回答做完全链接聚类，以余弦相似度 0.75 为阈值，统计得到的簇数。
+- **Utilₖ ↑** 按原始解码顺序读取回答，累计 Vendi 分数的非负边际增益。第 *i* 个回答按 0.9<sup>i−1</sup> 折扣，遇到第一个无效或跑题的回答即停止。
+
+生成目录中的 `task_*.json` 保存按顺序排列的回答和评判结果，`_eval_cache/` 保存余弦相似度矩阵，`evaluation.json` 保存汇总指标。三项指标对应的 JSON 字段分别为 `avg_matrix_mean_similarity`、`distinct_10` 和 `utility_10`。
+
+## 实验结果
+
+**论文表 1** 给出了每个测试任务生成十个答案时的结果。
+
+![论文表 1。Llama3-8B、Qwen3-8B、GPT-5.4 和 Gemini-3.5-Flash 在三个基准上的 MPCS、Dist10 和 Util10。](assets/main-results.png)
+
+### 模型更大，就能给出更多有用的新答案吗？
+
+<img src="assets/figure-1b.png" alt="论文图 1(b)。GPT-5.4 的 nano、mini 和 full 三个规模在 AdCreate 上使用直接采样、MoC 和 ExpEnhance 的 Util10。" width="530">
+
+**图 1(b)。** 在 AdCreate 测试集上，GPT-5.4 从 nano、mini 增大到 full，直接采样的 **Util₁₀** 始终在 **1.50** 附近。MoC 从约 **1.95** 降到 **1.86**，ExpEnhance 从约 **1.99** 降到 **1.94**，在三个规模上均居首位。在这项广告创作任务中，单靠扩大生成模型，并未让前十个回答持续贡献更多有用的新意。
+
+## 代码目录
+
+| 路径 | 内容 |
+| --- | --- |
+| [assets](assets) | 论文 PDF 和本文使用的图表 |
+| [data/raw](data/raw) · [data/data_process](data/data_process) | 评测数据、种子词表、教师回答，以及数据构建工具 |
+| [models](models) | 本地模型及 API 推理接口、软提示支持、模型路径和共享任务提示词 |
+| [scripts](scripts) | 按模型与任务组织的实验入口、连续空间探索和文本代理库构建。模型目录前缀为 `qwen3`、`llama3`、`chatgpt`、`gemini` |
+| [utils](utils) | 公共评测指标、重新评分及可选分析工具 |
+| `_history_<backbone>_<task>/` | 生成的原型和实验输出 |
+
+## 引用
+
+```bibtex
+@inproceedings{tang2027exploratory,
+  title     = {Exploratory Decoding: Navigating Continuous Behavioral Spaces for Diverse Open-Ended {LLM} Generation},
+  author    = {Tang, Kaihua and Xia, Ziqing and Rao, Ruijie and Zhuo, Jinggang and Ding, Xindong and Fan, Ling and Hua, Xian-Sheng},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}
+```

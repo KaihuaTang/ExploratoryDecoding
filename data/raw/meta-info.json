@@ -1,0 +1,257 @@
+{
+  "generated_at": "2026-07-02",
+  "notes": "Lengths are in characters. Categories were first labeled with a fine-grained taxonomy (16 classes for design, labeled by gemini-3.5-flash), then sorted by frequency; for design the 6 lowest-frequency classes are merged into \"others\" (composition given in its breakdown). Poster and persona category structures are exact (verified by inspection, not model-labeled).",
+  "design_creative_prompts": {
+    "file": "data/raw/design_creative_prompts.json",
+    "task": "product design creative prompts (产品设计创意需求)",
+    "num_tasks": 627,
+    "num_languages": 3,
+    "language_distribution": {
+      "English": 597,
+      "Chinese": 26,
+      "German": 4
+    },
+    "avg_question_length_chars": 268.4,
+    "avg_question_length_by_language": {
+      "English": 274.2,
+      "Chinese": 96.4,
+      "German": 518.0
+    },
+    "question_field": "rewritten_request",
+    "category_type": "product category (产品种类)",
+    "num_categories": 11,
+    "categories": [
+      {
+        "category": "ai_software_tools",
+        "label_zh": "AI与软件工具",
+        "count": 92,
+        "percent": 14.7
+      },
+      {
+        "category": "food_beverage",
+        "label_zh": "食品饮料",
+        "count": 80,
+        "percent": 12.8
+      },
+      {
+        "category": "enterprise_software_platforms",
+        "label_zh": "企业软件与数字平台",
+        "count": 79,
+        "percent": 12.6
+      },
+      {
+        "category": "business_marketing_services",
+        "label_zh": "商业与营销服务",
+        "count": 53,
+        "percent": 8.5
+      },
+      {
+        "category": "consumer_apps_platforms",
+        "label_zh": "消费类App与在线平台",
+        "count": 42,
+        "percent": 6.7
+      },
+      {
+        "category": "health_medical_wellness",
+        "label_zh": "健康医疗",
+        "count": 41,
+        "percent": 6.5
+      },
+      {
+        "category": "culture_ip_entertainment",
+        "label_zh": "文化IP与娱乐",
+        "count": 35,
+        "percent": 5.6
+      },
+      {
+        "category": "electronics_smart_hardware",
+        "label_zh": "消费电子与智能硬件",
+        "count": 34,
+        "percent": 5.4
+      },
+      {
+        "category": "fashion_apparel_accessories",
+        "label_zh": "服饰时尚",
+        "count": 32,
+        "percent": 5.1
+      },
+      {
+        "category": "home_living_kitchen",
+        "label_zh": "家居生活",
+        "count": 32,
+        "percent": 5.1
+      },
+      {
+        "category": "others",
+        "label_zh": "其他（低频类合并）",
+        "count": 107,
+        "percent": 17.1,
+        "breakdown": {
+          "beauty_personal_care (美妆个护)": 29,
+          "mobility_vehicles_drones (交通工具与机器人)": 26,
+          "industrial_manufacturing_energy (工业制造与能源)": 24,
+          "toys_games (玩具游戏)": 16,
+          "pet_products_services (宠物用品与服务)": 10,
+          "other (未归类)": 2
+        }
+      }
+    ]
+  },
+  "poster_creative_prompts_bi": {
+    "file": "data/raw/poster_creative_prompts_bi.csv",
+    "task": "advertising poster design prompts, bilingual zh/en pairs (广告海报设计需求，中英双语对)",
+    "num_tasks": 200,
+    "num_unique_prompts": 100,
+    "num_languages": 2,
+    "language_distribution": {
+      "Chinese": 100,
+      "English": 100
+    },
+    "avg_question_length_chars": 66.4,
+    "avg_question_length_by_language": {
+      "Chinese": 29.9,
+      "English": 102.9
+    },
+    "question_field": "user_prompt",
+    "category_type": "advertised product category (广告商品种类)",
+    "num_categories": 10,
+    "categories": [
+      {
+        "category": "food_beverage",
+        "label_zh": "食品饮料",
+        "count": 20,
+        "percent": 10.0
+      },
+      {
+        "category": "beauty_skincare",
+        "label_zh": "美妆护肤",
+        "count": 20,
+        "percent": 10.0
+      },
+      {
+        "category": "consumer_electronics",
+        "label_zh": "数码电子",
+        "count": 20,
+        "percent": 10.0
+      },
+      {
+        "category": "automobiles",
+        "label_zh": "汽车",
+        "count": 20,
+        "percent": 10.0
+      },
+      {
+        "category": "fashion_apparel",
+        "label_zh": "服饰潮流",
+        "count": 20,
+        "percent": 10.0
+      },
+      {
+        "category": "travel_hospitality",
+        "label_zh": "旅游度假",
+        "count": 20,
+        "percent": 10.0
+      },
+      {
+        "category": "finance_insurance",
+        "label_zh": "金融保险",
+        "count": 20,
+        "percent": 10.0
+      },
+      {
+        "category": "education_training",
+        "label_zh": "教育培训",
+        "count": 20,
+        "percent": 10.0
+      },
+      {
+        "category": "home_furnishing",
+        "label_zh": "家居家装",
+        "count": 20,
+        "percent": 10.0
+      },
+      {
+        "category": "healthcare",
+        "label_zh": "医疗健康",
+        "count": 20,
+        "percent": 10.0
+      }
+    ]
+  },
+  "persona_questions": {
+    "file": "data/raw/persona-questions.json",
+    "task": "persona interview / focus-group research questions (用户调研访谈问题)",
+    "num_tasks": 137,
+    "num_languages": 3,
+    "language_distribution": {
+      "English": 84,
+      "French": 37,
+      "Chinese": 16
+    },
+    "avg_question_length_chars": 442.9,
+    "avg_question_length_by_language": {
+      "English": 487.4,
+      "French": 452.9,
+      "Chinese": 186.4
+    },
+    "question_field": "question (list item)",
+    "category_type": "research topic (调研社会问题类型)",
+    "num_categories": 9,
+    "categories": [
+      {
+        "category": "child_atopic_skin_health_care",
+        "label_zh": "儿童健康护理（特应性皮肤）",
+        "count": 37,
+        "percent": 27.0
+      },
+      {
+        "category": "china_ai_business_intelligence",
+        "label_zh": "商业科技情报（中国AI产业）",
+        "count": 28,
+        "percent": 20.4
+      },
+      {
+        "category": "skincare_consumer_research",
+        "label_zh": "美妆护肤消费",
+        "count": 26,
+        "percent": 19.0
+      },
+      {
+        "category": "education_ai_international_schools",
+        "label_zh": "教育与AI应用（国际学校）",
+        "count": 11,
+        "percent": 8.0
+      },
+      {
+        "category": "professional_online_communities",
+        "label_zh": "职业社群与个人发展",
+        "count": 11,
+        "percent": 8.0
+      },
+      {
+        "category": "fashion_styling_subscription",
+        "label_zh": "时尚订阅造型服务",
+        "count": 7,
+        "percent": 5.1
+      },
+      {
+        "category": "womens_activewear",
+        "label_zh": "女性运动服饰",
+        "count": 6,
+        "percent": 4.4
+      },
+      {
+        "category": "wellness_sleep_apps",
+        "label_zh": "数字健康与睡眠应用",
+        "count": 6,
+        "percent": 4.4
+      },
+      {
+        "category": "night_shift_workers_livelihood",
+        "label_zh": "夜班劳动者工作与生活",
+        "count": 5,
+        "percent": 3.6
+      }
+    ]
+  }
+}

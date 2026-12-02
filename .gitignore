@@ -1,0 +1,23 @@
+# Python bytecode caches
+__pycache__/
+*/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+_logs/
+_run_logs/
+*.cache
+
+# API
+API_GPT.txt
+API_Gemini.txt
+
+# command
+command.md
+tmp.md
+
+# Local environments and generated experiment outputs
+.venv/
+_history*/
+data/processed/
