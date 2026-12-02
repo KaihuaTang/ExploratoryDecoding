@@ -1,112 +1,107 @@
 WEBVTT
 
-00:00:00.394 --> 00:00:05.067
-Large language models often generate
-homogeneous outputs for open-ended tasks,
+00:00:00.394 --> 00:00:03.989
+Large language models often
+generate homogeneous outputs for
 
-00:00:05.067 --> 00:00:08.122
-limiting their ability to support idea
-exploration.
+00:00:03.989 --> 00:00:08.122
+open-ended tasks, limiting their
+ability to support idea exploration.
 
 00:00:08.273 --> 00:00:12.266
-Exploratory Decoding explores a continuous
-behavioral concept space.
+Exploratory Decoding explores a
+continuous behavioral concept space.
 
-00:00:12.923 --> 00:00:16.862
+00:00:12.923 --> 00:00:15.037
 Consider the request to create a promotional
-slogan for Coca-Cola’s summer limited
 
-00:00:16.862 --> 00:00:17.246
-edition.
+00:00:15.037 --> 00:00:17.246
+slogan for Coca-Cola’s summer limited edition.
 
-00:00:17.397 --> 00:00:19.276
-Even at a temperature of 2.0,
+00:00:17.397 --> 00:00:20.638
+Even at a temperature of
+2.0, the largest semantic
 
-00:00:19.276 --> 00:00:24.397
-the largest semantic cluster contains 42.5% of
+00:00:20.638 --> 00:00:24.397
+cluster contains 42.5% of
 outputs on average across tasks.
 
 00:00:25.054 --> 00:00:29.327
 We distill the model’s concept-conditioned
 behaviors into soft-prompt prototypes.
 
-00:00:29.477 --> 00:00:31.245
+00:00:29.477 --> 00:00:33.161
 For each of 100 seed concepts,
+we learn concept-specific tokens
 
-00:00:31.245 --> 00:00:35.252
-we learn concept-specific tokens between a
-shared prefix and suffix.
-
-00:00:35.252 --> 00:00:36.902
+00:00:33.161 --> 00:00:36.902
+between a shared prefix and suffix.
 The backbone remains frozen.
 
 00:00:37.560 --> 00:00:40.789
-We treat the vectorized concept-specific
-blocks as anchors.
+We treat the vectorized
+concept-specific blocks as anchors.
 
-00:00:40.940 --> 00:00:44.888
-Density-aware synthesis transfers a local
-behavioral offset between neighboring
+00:00:40.940 --> 00:00:44.273
+Density-aware synthesis transfers
+a local behavioral offset between
 
-00:00:44.888 --> 00:00:46.338
-prototypes to another anchor.
+00:00:44.273 --> 00:00:47.855
+neighboring prototypes to another
+anchor. Radius calibration matches the
 
-00:00:46.338 --> 00:00:50.536
-Radius calibration matches the candidate’s
-distance from the center to the empirical
-
-00:00:50.536 --> 00:00:51.686
-prototype distribution.
+00:00:47.855 --> 00:00:51.686
+candidate’s distance from the center to
+the empirical prototype distribution.
 
 00:00:52.343 --> 00:00:57.095
-We discard the 10% of candidates with the
-largest PCA reconstruction errors.
+We discard the 10% of candidates with
+the largest PCA reconstruction errors.
 
 00:00:57.245 --> 00:01:00.451
-Farthest-point sampling selects ten vectors
-before decoding.
+Farthest-point sampling selects
+ten vectors before decoding.
 
 00:01:00.451 --> 00:01:04.244
-The frozen backbone generates one output for
-each explored soft prompt.
+The frozen backbone generates one
+output for each explored soft prompt.
 
 00:01:04.901 --> 00:01:09.469
 Exploratory Enhancement transfers explored
 behaviors through textual surrogates.
 
 00:01:09.619 --> 00:01:12.436
-An open-source explorer greedily decodes a
-fixed probe.
+An open-source explorer
+greedily decodes a fixed probe.
 
-00:01:12.436 --> 00:01:14.586
-From ten surrogates and ten seed concepts,
+00:01:12.436 --> 00:01:15.866
+From ten surrogates and ten seed
+concepts, farthest-point selection
 
-00:01:14.586 --> 00:01:18.887
-farthest-point selection chooses ten textual
-concepts to condition the target model.
+00:01:15.866 --> 00:01:18.887
+chooses ten textual concepts
+to condition the target model.
 
 00:01:19.545 --> 00:01:23.253
-We evaluate three multilingual benchmarks
-covering product design,
+We evaluate three multilingual
+benchmarks covering product design,
 
 00:01:23.253 --> 00:01:26.568
-persona-based question answering, and
-advertising creation.
+persona-based question answering,
+and advertising creation.
 
 00:01:26.718 --> 00:01:30.890
-Validity and compliance judgments underpin the
-diversity and utility measures.
+Validity and compliance judgments underpin
+the diversity and utility measures.
 
-00:01:31.547 --> 00:01:33.470
+00:01:31.547 --> 00:01:35.800
 On AdCreate with Qwen3-8B,
+Exploratory Decoding raises the
 
-00:01:33.470 --> 00:01:39.609
-Exploratory Decoding raises the mean number of
-distinct valid clusters from 1.67 to
-
-00:01:39.609 --> 00:01:39.979
-4.28.
+00:01:35.800 --> 00:01:39.979
+mean number of distinct valid
+clusters from 1.67 to 4.28.
 
 00:01:40.129 --> 00:01:45.639
-Order-sensitive utility rises from 1.51 to
-1.72 at the same ten-output budget.
+Order-sensitive utility rises from 1.51
+to 1.72 at the same ten-output budget.
