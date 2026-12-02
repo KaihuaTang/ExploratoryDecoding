@@ -1,0 +1,65 @@
+<section id="results" class="ed-results" aria-labelledby="ed-results-title">
+  <div class="ed-results-intro">
+    <h2 id="ed-results-title">Benchmark results</h2>
+    <p>We evaluate two open-source and two proprietary language models on three multilingual benchmarks. Each method generates ten outputs per task. Diversity and utility are evaluated in the method’s native decoding order.</p>
+  </div>
+
+  <div class="ed-results-panel">
+    <div class="ed-results-controls" hidden>
+      <fieldset class="ed-benchmarks">
+        <legend>Benchmark</legend>
+        <div class="ed-benchmark-options">
+          <label><input type="radio" name="ed-benchmark" value="design"><span>ProDesign</span></label>
+          <label><input type="radio" name="ed-benchmark" value="persona"><span>PersonaQA</span></label>
+          <label><input type="radio" name="ed-benchmark" value="poster" checked><span>AdCreate</span></label>
+        </div>
+      </fieldset>
+      <label class="ed-backbone" for="ed-backbone">Backbone
+        <span class="ed-model-select"><select id="ed-backbone">
+          <option value="qwen" selected>Qwen3-8B</option>
+          <option value="llama">Llama-3-8B-Instruct</option>
+          <option value="gpt">GPT-5.4</option>
+          <option value="gemini">Gemini-3.5-Flash</option>
+        </select></span>
+      </label>
+    </div>
+
+    <div class="ed-results-grid">
+      <table class="ed-results-table">
+        <caption aria-live="polite" aria-atomic="true">Table 1. AdCreate with Qwen3-8B</caption>
+        <thead><tr>
+          <th scope="col">Method</th>
+          <th scope="col" aria-label="MPCS, lower is better">MPCS <span aria-hidden="true">↓</span></th>
+          <th scope="col" aria-label="Dist 10, higher is better">Dist<sub>10</sub> <span aria-hidden="true">↑</span></th>
+          <th scope="col" aria-label="Util 10, higher is better">Util<sub>10</sub> <span aria-hidden="true">↑</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row">Direct sampling</th><td>0.861</td><td>1.67</td><td>1.51</td></tr>
+          <tr><th scope="row">min-p sampling (τ = 2)</th><td>0.831</td><td>2.14</td><td>1.60</td></tr>
+          <tr><th scope="row">p-less sampling (τ = 2)</th><td>0.921</td><td>1.11</td><td>1.30</td></tr>
+          <tr><th scope="row">CFD</th><td>0.840</td><td>1.89</td><td>1.52</td></tr>
+          <tr><th scope="row">MoC</th><td>0.755</td><td>3.23</td><td>1.55</td></tr>
+          <tr class="ed-proposed"><th scope="row">ExpEnhance</th><td>0.743</td><td>3.46</td><td>1.50</td></tr>
+          <tr class="ed-proposed"><th scope="row">ExpDecode</th><td><strong>0.706</strong></td><td><strong>4.28</strong></td><td><strong>1.72</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="ed-table-note">Bold denotes the best reported value in each column, including ties.</p>
+  </div>
+  <dl class="ed-metrics">
+    <div><dt>MPCS</dt><dd>Mean pairwise cosine similarity across all ten outputs. Lower values indicate greater semantic diversity.</dd></div>
+    <div><dt>Dist<sub>10</sub></dt><dd>Number of distinct semantic groups among valid outputs, measured by complete-linkage clustering.</dd></div>
+    <div><dt>Util<sub>10</sub></dt><dd>Discounted gains in Vendi Score as outputs are read in order. Reading stops at the first invalid or off-task output.</dd></div>
+  </dl>
+
+  <div class="ed-scale" id="model-scale">
+    <div class="ed-scale-copy">
+      <h3>Does model scale improve diverse generation?</h3>
+      <p>On AdCreate, direct sampling yields similar utility across the nano, mini, and full variants of GPT-5.4. ExpEnhance achieves the highest utility at each size. Its Util<sub>10</sub> changes from approximately 1.99 to 1.94, while the utility of Mixture of Concepts (MoC) declines more sharply as model size increases.</p>
+    </div>
+    <figure class="ed-scale-figure">
+      <img src="media/figure-1b.png" width="1060" height="728" loading="lazy" alt="On the AdCreate model-size sweep, ExpEnhance stays above MoC at all three GPT-5.4 sizes. Direct sampling remains near 1.5 Util₁₀.">
+      <figcaption>Figure 1(b). Output utility on the AdCreate model-size sweep within the GPT-5.4 family.</figcaption>
+    </figure>
+  </div>
+</section>

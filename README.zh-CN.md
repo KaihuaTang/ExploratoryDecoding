@@ -1,18 +1,18 @@
 # Exploratory Decoding（探索式解码）
 
-[English](README.md) · **简体中文** · [论文 PDF](assets/AAAI27_Exploratory_Decoding.pdf)
+[English](README.md) · **简体中文** · [项目主页](https://kaihuatang.github.io/ExploratoryDecoding/) · [论文 PDF](assets/AAAI27_Exploratory_Decoding.pdf)
 
 **Exploratory Decoding: Navigating Continuous Behavioral Spaces for Diverse Open-Ended LLM Generation** 的官方实现。论文已被 **AAAI 2027** 录用。
 
 Kaihua Tang、Ziqing Xia、Ruijie Rao、Jinggang Zhuo、Xindong Ding、Ling Fan、Xian-Sheng Hua
 
-设计师向大语言模型征集十个产品创意，希望看到几条值得比较的设计思路。模型给出的十份提案可能各自都通顺、切题，却反复围绕同一个构想展开。我们研究怎样让模型面对同一个开放式问题时，既能探索不同的可能，又能让每个答案都切题、可用。
+开放式任务往往需要一组彼此有别、各自有效且具有实际价值的候选方案。大语言模型（LLM）在此类任务上容易生成同质化的回答，限制了其辅助创意探索的能力。对于给定任务，模型往往反复生成少数几类合理回答。实验表明，在本文评测的任务中，单独提高采样随机性或扩大模型规模，均难以稳定提升有效回答的多样性。
 
-**探索式解码（Exploratory Decoding）** 学习设计理念、人物视角或写作风格如何改变冻结模型的回答方式，将这些行为表示为向量。模型可以在这个空间中探索新的方向，再沿选中的方向分别作答。探索到的方向也可以用文字描述，供只能通过文本接口调用的模型使用。
+本文提出**探索式解码（Exploratory Decoding，ExpDecode）**，通过探索连续的行为概念空间实现多样化生成。该方法将冻结模型在不同概念条件下的生成行为蒸馏为软提示原型，再通过向量外推合成新的行为方向。对于无法直接注入软提示的闭源模型，**探索式增强（Exploratory Enhancement，ExpEnhance）** 将探索到的行为表述为文本代理，并通过上下文条件生成实现迁移。本文在产品设计、基于人物视角的问答和广告创作三个多语言基准上评估了这一框架。
 
-![面对同一条夏季广告简报，独立采样的文案反复出现相似开头。下方展示回答的语义簇分布，以及探索新写作风格的思路。](assets/figure-2.png)
+![同一广告请求下的词元级解码轨迹、语义簇的规模分布，以及离散概念探索与连续空间探索的示意。](assets/figure-2.png)
 
-以可口可乐的“Cool Summer”夏季广告为例，即使明确要求广告语别出心裁，多次独立采样仍反复出现“This summer…”或“Sip the…”这样的开头。从左下角的柱状图可以看到，即使把采样温度提高到 2.0，每个任务生成 100 个回答，平均仍有 **42.5%** 的回答落入该任务最大的语义簇。
+**开放式生成中的模式坍缩。** 在为可口可乐“Cool Summer”夏季限定款创作一条非常规广告语的任务中，少数候选词元占据大部分概率质量，独立采样因而反复沿少数主导轨迹解码，例如以“This summer, the…”或“This summer, we…”开头的两条分支。在跨任务统计中，采样温度升至 2.0 时，每个任务独立生成 100 个回答，最大语义簇的平均占比仍达 **42.5%**。
 
 ## 环境配置
 
@@ -91,9 +91,11 @@ python scripts/llama3_poster/explore_training.py --device 0
 
 ## 方法与评测
 
-![左侧为原型学习，中间为 ExpDecode 的软提示探索，右侧为 ExpEnhance 的文本迁移。](assets/framework.png)
+![软提示原型学习、连续行为空间探索，以及通过文本代理向目标模型迁移生成行为。](assets/framework.png)
 
-**ExpDecode** 从设计理念、受访者视角等种子概念出发，将冻结模型在各概念下的生成行为蒸馏为一组软提示原型。随后在原型所在的连续空间中外推、筛选，为每个选中的方向生成一个答案。**ExpEnhance** 则让 Qwen3 将这些方向表达为文字，使只提供文本接口的模型也能使用它们。
+**原型学习与空间探索。** 对于每个种子概念，冻结的骨干模型在该概念的条件下采样生成回答，构成自蒸馏数据集。ExpDecode 为每个概念学习一个软提示原型，其中概念专属的词元块位于共享前缀和共享后缀之间。推理时，ExpDecode 将相邻原型之间的差向量施加到另一个锚点上，并将候选点到中心的距离校准为从原型中采样得到的半径。子空间筛选进一步剔除重构误差最大的候选点。随后通过最远点采样选取行为方向，冻结的骨干模型在每个选定方向的条件下生成一个回答。
+
+**通过文本代理迁移生成行为。** ExpEnhance 使用固定的探针提示，将每个探索所得软提示诱导的生成行为表述为文本代理，再将文本代理与原始种子概念编码到同一概念空间中。算法从中选择相互距离较远的候选概念，目标模型以每条选定的文本为条件，分别生成一个回答。
 
 | 阶段 | 默认设置 |
 | --- | --- |
@@ -113,15 +115,15 @@ python scripts/llama3_poster/explore_training.py --device 0
 
 ## 实验结果
 
-下表比较了四种模型在产品设计、人物视角问答和广告创作上的表现。每种方法为每个测试任务生成十个答案。
-
 ![Llama3-8B、Qwen3-8B、GPT-5.4 和 Gemini-3.5-Flash 在三个基准上的 MPCS、Dist10 和 Util10。](assets/main-results.png)
 
-### 模型更大，就能给出更多有用的新答案吗？
+**三个多语言基准上的多样性与效用。** 每个测试任务生成十个回答。与直接采样相比，ExpDecode 在两种开源骨干模型的三项指标上均取得改善。在 PersonaQA 上，Qwen3-8B 的 Dist₁₀ 从 1.83 提升至 3.41，Util₁₀ 从 1.70 提升至 2.01。ExpEnhance 将这一改进迁移至闭源模型。在 AdCreate 上，Gemini-3.5-Flash 的 Dist₁₀ 从 2.43 提升至 7.12，Util₁₀ 从 1.81 提升至 2.61。
+
+### 模型规模的影响
 
 <img src="assets/figure-1b.png" alt="GPT-5.4 的 nano、mini 和 full 三个规模在 AdCreate 上使用直接采样、MoC 和 ExpEnhance 的 Util10。" width="530">
 
-在 AdCreate 测试集上，GPT-5.4 从 nano、mini 增大到 full，直接采样的 **Util₁₀** 始终在 **1.50** 附近。MoC 从约 **1.95** 降到 **1.86**，ExpEnhance 从约 **1.99** 降到 **1.94**，在三个规模上均居首位。在这项广告创作任务中，单靠扩大生成模型，并未让前十个回答持续贡献更多有用的新意。
+**GPT-5.4 系列的模型规模敏感性。** 在 AdCreate 测试集上，GPT-5.4 的 nano、mini 和 full 三种规模采用直接采样时，Util₁₀ 均约为 1.50。随着模型规模增大，Mixture of Concepts 的 Util₁₀ 从约 1.95 降至 1.86。ExpEnhance 在三种规模上均取得最高效用，Util₁₀ 从 1.99 至 1.94，仅有小幅变化。在该实验设置下，单独扩大模型规模未能稳定提升生成效用。
 
 ## 代码目录
 

@@ -1,18 +1,18 @@
 # Exploratory Decoding
 
-**English** · [简体中文](README.zh-CN.md) · [Paper (PDF)](assets/AAAI27_Exploratory_Decoding.pdf)
+**English** · [简体中文](README.zh-CN.md) · [Project page](https://kaihuatang.github.io/ExploratoryDecoding/) · [Paper (PDF)](assets/AAAI27_Exploratory_Decoding.pdf)
 
 Official implementation of **Exploratory Decoding: Navigating Continuous Behavioral Spaces for Diverse Open-Ended LLM Generation**, accepted at **AAAI 2027**.
 
 Kaihua Tang, Ziqing Xia, Ruijie Rao, Jinggang Zhuo, Xindong Ding, Ling Fan, and Xian-Sheng Hua
 
-A designer who asks for ten product ideas needs alternatives worth comparing. A language model can produce ten fluent proposals that all make essentially the same design choice. We study how to help a model explore different ideas for a single request while keeping each answer relevant and usable.
+Open-ended applications often require a set of mutually distinct, individually valid, and practically useful alternatives. Large language models (LLMs) often generate homogeneous outputs for these tasks, limiting their ability to support idea exploration. For a given open-ended task, a model repeatedly produces only a narrow subset of plausible responses. Neither higher sampling randomness nor increased model scale alone reliably improves the diversity of valid responses in the tasks we evaluate.
 
-**Exploratory Decoding** learns how a design philosophy, a persona, or a writing style changes a frozen model’s responses. It represents these behaviors as vectors, explores new directions in that space, and generates an answer from each selected direction. The model can also describe a direction in words so that a second model can use it through a text API.
+We introduce **Exploratory Decoding (ExpDecode)**, a framework for diverse generation that explores a continuous behavioral concept space. We distill the frozen model’s concept-conditioned behaviors into soft-prompt prototypes and synthesize novel behavioral directions through vector extrapolation. For proprietary models without access to soft prompts, **Exploratory Enhancement (ExpEnhance)** transfers the explored behaviors through textual surrogates and in-context conditioning. We evaluate the framework on three multilingual benchmarks covering product design, persona-based question answering, and advertising creation.
 
-![Independent samples of a summer advertising brief follow a few common openings. Below, a chart shows how responses cluster and a diagram illustrates the exploration of new writing styles.](assets/figure-2.png)
+![Token-level decoding trajectories for an advertising brief, the distribution of semantic cluster sizes, and discrete versus continuous concept exploration.](assets/figure-2.png)
 
-Consider the request for an unconventional slogan for Coca-Cola’s “Cool Summer” campaign. Independent samples repeatedly open with “This summer…” or “Sip the…”. The bar chart shows how this pattern persists across tasks. Even at temperature 2.0, an average of **42.5%** of the 100 responses per task fall into that task’s largest cluster of semantically similar answers.
+**Mode collapse in open-ended generation.** Given a fixed prompt for an unconventional slogan for Coca-Cola’s “Cool Summer” limited edition, peaked token distributions steer independent samples toward a few dominant decoding trajectories, including “This summer, the…” and “This summer, we…”. Across tasks, the largest semantic cluster still contains **42.5%** of outputs on average at temperature 2.0, with 100 independent samples per task.
 
 ## Installation
 
@@ -91,9 +91,11 @@ Each task has 100 seed concepts. The released configuration takes the first 50 C
 
 ## Method and evaluation
 
-![Learning prototypes, exploring soft prompts with ExpDecode, and transferring their behaviors through text with ExpEnhance.](assets/framework.png)
+![Prototype learning, continuous behavioral space exploration, and transfer to a target model through textual surrogates.](assets/framework.png)
 
-**ExpDecode** learns what a frozen model does under a concept, such as a design philosophy or an interviewee’s perspective. It distills each behavior into a short soft prompt, explores new directions in the space of learned prompts, and generates an answer for each selected direction. **ExpEnhance** lets Qwen3 describe the explored directions in words. A target model can then use them through its text interface.
+**Prototype learning and exploration.** Each seed concept defines a self-distillation dataset of responses sampled from the frozen backbone under that concept. ExpDecode learns a soft-prompt prototype with a concept-specific block and a shared prefix and suffix. At inference, it transfers the offset between neighboring prototypes to another anchor. Radius calibration matches each candidate’s distance from the center to a radius sampled from the learned prototypes. Subspace filtering removes the candidates with the largest reconstruction errors. Farthest-point sampling selects the behavioral directions, and the frozen backbone generates one output for each selected direction.
+
+**Transfer through textual surrogates.** ExpEnhance uses a fixed probe to externalize the behavior induced by each explored soft prompt as a textual surrogate. It embeds the surrogates and the original seed concepts, selects mutually distant candidates in this concept space, and conditions one output on each selected text.
 
 | Stage | Default |
 | --- | --- |
@@ -113,15 +115,15 @@ A generation run writes `task_*.json` with ordered samples and judgments, `_eval
 
 ## Results
 
-The table compares the four models on product design, persona-based question answering, and advertising copy. Each method generated ten answers per test task.
-
 ![MPCS, Dist10 and Util10 on the three benchmarks for Llama3-8B, Qwen3-8B, GPT-5.4 and Gemini-3.5-Flash.](assets/main-results.png)
 
-### Does a larger model produce more useful alternatives?
+**Diversity and utility on three multilingual benchmarks.** With ten outputs per test task, ExpDecode improves all three metrics over direct sampling on both open-source backbones. On PersonaQA with Qwen3-8B, Dist₁₀ increases from 1.83 to 3.41 and Util₁₀ from 1.70 to 2.01. ExpEnhance transfers these gains to proprietary models. On AdCreate with Gemini-3.5-Flash, Dist₁₀ increases from 2.43 to 7.12 and Util₁₀ from 1.81 to 2.61.
+
+### Effect of model scale
 
 <img src="assets/figure-1b.png" alt="Util10 on AdCreate for Direct, MoC and ExpEnhance across GPT-5.4 nano, mini and full." width="530">
 
-On the AdCreate test set, direct sampling stays near **1.50 Util₁₀** across GPT-5.4 nano, mini and full. Mixture of Concepts declines from about **1.95 to 1.86**, while ExpEnhance goes from about **1.99 to 1.94** and leads at every size. For this task, scaling the generator alone gives no consistent gain in the useful novelty of its first ten answers.
+**Model-scale sensitivity within the GPT-5.4 family.** On the AdCreate test split, direct sampling yields comparable Util₁₀ across the nano, mini, and full models (approximately 1.50). As model size increases, Util₁₀ for Mixture of Concepts declines from approximately 1.95 to 1.86. ExpEnhance leads at every scale, with Util₁₀ remaining nearly constant (1.99 to 1.94). Increasing model size alone does not consistently improve utility in this setting.
 
 ## Repository layout
 
