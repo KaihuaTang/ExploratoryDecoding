@@ -43,8 +43,43 @@
       });
     }
   }
-  const anchor = surface(2.6, 0.77), ui = surface(4.67, -0.28), uj = surface(5.32, 0);
-  const points = [...grid.flat(), anchor, ui, uj];
+  const ui = surface(4.67, -0.28), uj = surface(5.32, 0);
+  const direction = [ui, uj];
+  function restView({ x, y, z }) {
+    const vertical = 0.86 * y + 0.42 * z;
+    return [0.98 * x - 0.21 * vertical, 0.98 * vertical + 0.21 * x];
+  }
+
+  // Lift the original illustration's extrapolation line onto the ribbon once.
+  // Continue from the previous (t, v) so the trace stays on the same fold at overlaps.
+  function makeExplorationPath() {
+    let t = 2.6, v = 0.77;
+    const path = [surface(t, v)];
+    const [ax, ay] = restView(path[0]);
+    const [ix, iy] = restView(ui), [jx, jy] = restView(uj);
+    const steps = Math.round(1 / Number(slider.step));
+    const h = 0.00001;
+    for (let i = 1; i <= steps; i++) {
+      const x = ax + (i / steps) * (jx - ix), y = ay + (i / steps) * (jy - iy);
+      for (let iteration = 0; iteration < 8; iteration++) {
+        const [px, py] = restView(surface(t, v));
+        const dx = x - px, dy = y - py;
+        if (Math.abs(dx) + Math.abs(dy) < 1e-12) break;
+        const [xt, yt] = restView(surface(t + h, v));
+        const [xv, yv] = restView(surface(t, v + h));
+        const tx = (xt - px) / h, ty = (yt - py) / h;
+        const vx = (xv - px) / h, vy = (yv - py) / h;
+        const det = tx * vy - vx * ty;
+        t += (dx * vy - vx * dy) / det;
+        v += (tx * dy - dx * ty) / det;
+      }
+      path.push(surface(t, v));
+    }
+    return path;
+  }
+  const trace = makeExplorationPath();
+  const anchor = trace[0];
+  const points = [...grid.flat(), ...trace, ui, uj];
   let width, height, scale, xScale;
   function resize() {
     ({ width, height } = canvas.getBoundingClientRect());
@@ -81,9 +116,12 @@
     }
     // Follow the higher or lower fold only when it approaches the edge.
     // Keeping the scale fixed makes distances comparable as the user adjusts gamma.
-    const farY = anchor.sy + uj.sy - ui.sy;
-    top = Math.min(top, anchor.sy - 21, ui.sy - 21, uj.sy - 21, farY - 21);
-    bottom = Math.max(bottom, anchor.sy + 21, farY + 5);
+    top = Math.min(top, ui.sy - 21, uj.sy - 21);
+    bottom = Math.max(bottom, anchor.sy + 21);
+    for (const p of trace) {
+      top = Math.min(top, p.sy - 21);
+      bottom = Math.max(bottom, p.sy + 5);
+    }
     const padding = Math.min(height * 0.035, Math.max(0, (height - (bottom - top)) / 2));
     const dy = Math.max(padding - top, Math.min(0, height - padding - bottom));
     if (dy) {
@@ -116,32 +154,32 @@
       }
     }
 
-    // The projection is affine, so extrapolating the projected anchors gives
-    // exactly the projection of u_a + gamma * (u_j - u_i) in four dimensions.
-    const gamma = Number(slider.value);
-    const start = [anchor.sx, anchor.sy];
-    const end = [anchor.sx + gamma * (uj.sx - ui.sx), anchor.sy + gamma * (uj.sy - ui.sy)];
-    function arrow(a, b, dashed) {
-      const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const step = Math.round(Number(slider.value) * (trace.length - 1));
+    function arrow(path, last, dashed) {
+      const start = path[0], end = path[last];
       ctx.lineWidth = dashed ? 1.4 : 1.1;
       ctx.strokeStyle = dashed ? "#edfff2" : "#b4d1ba";
       ctx.setLineDash(dashed ? [4, 4] : []);
       ctx.beginPath();
-      ctx.moveTo(...a);
-      ctx.lineTo(...b);
+      ctx.moveTo(start.sx, start.sy);
+      if (seconds !== 0) {
+        for (let i = 1; i < last; i++) ctx.lineTo(path[i].sx, path[i].sy);
+      }
+      ctx.lineTo(end.sx, end.sy);
       ctx.stroke();
       ctx.setLineDash([]);
-      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 8) return;
+      if (Math.hypot(end.sx - start.sx, end.sy - start.sy) < 8) return;
+      const previous = seconds === 0 ? start : path[last - 1];
+      const angle = Math.atan2(end.sy - previous.sy, end.sx - previous.sx);
       ctx.beginPath();
-      ctx.moveTo(b[0] - 8 * Math.cos(angle - 0.4), b[1] - 8 * Math.sin(angle - 0.4));
-      ctx.lineTo(...b);
-      ctx.lineTo(b[0] - 8 * Math.cos(angle + 0.4), b[1] - 8 * Math.sin(angle + 0.4));
+      ctx.moveTo(end.sx - 8 * Math.cos(angle - 0.4), end.sy - 8 * Math.sin(angle - 0.4));
+      ctx.lineTo(end.sx, end.sy);
+      ctx.lineTo(end.sx - 8 * Math.cos(angle + 0.4), end.sy - 8 * Math.sin(angle + 0.4));
       ctx.stroke();
     }
-    arrow([ui.sx, ui.sy], [uj.sx, uj.sy], false);
-    arrow(start, end, true);
-    function marker(xy, label, align, highlight = false) {
-      const [x, y] = xy;
+    arrow(direction, 1, false);
+    arrow(trace, step, true);
+    function marker({ sx: x, sy: y }, label, align, highlight = false) {
       ctx.shadowColor = "#101b12";
       ctx.shadowBlur = 5;
       ctx.fillStyle = highlight ? "#adff7c" : "#122219";
@@ -162,10 +200,10 @@
       ctx.fillStyle = "#eefff1";
       ctx.fillText(label, tx, ty);
     }
-    marker([ui.sx, ui.sy], "uᵢ", "right");
-    marker([uj.sx, uj.sy], "uⱼ", "left");
-    marker(start, "uₐ", "right");
-    marker(end, "û", "left", true);
+    marker(ui, "uᵢ", "right");
+    marker(uj, "uⱼ", "left");
+    marker(anchor, "uₐ", "right");
+    marker(trace[step], "û", "left", true);
   }
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let playing = !reducedMotion.matches;
