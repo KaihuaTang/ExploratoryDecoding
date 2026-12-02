@@ -273,6 +273,8 @@
   }
   .ed-benchmark-options {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .ed-benchmark-options label {
     flex: 1;
@@ -293,6 +295,12 @@
   }
   .ed-results-table th:first-child {
     width: 39%;
+  }
+}
+@media (max-width: 380px) {
+  .ed-benchmark-options span {
+    padding-inline: 0.1rem;
+    font-size: 0.81rem;
   }
 }
 @media (forced-colors: active) {

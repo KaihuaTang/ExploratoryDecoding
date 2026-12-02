@@ -838,6 +838,9 @@ footer {
   }
 }
 @media (max-width: 380px) {
+  .hero h1 {
+    font-size: clamp(3.1rem, 15vw, 3.6rem);
+  }
   .nav-items {
     gap: 0.55rem;
   }
