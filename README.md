@@ -1,6 +1,11 @@
 # Exploratory Decoding
 
-**English** · [简体中文](README.zh-CN.md) · [Project page](https://kaihuatang.github.io/ExploratoryDecoding/) · [Paper (PDF)](assets/AAAI27_Exploratory_Decoding.pdf)
+[![arXiv 2612.03587](https://img.shields.io/badge/arXiv-2612.03587-b31b1b)](https://arxiv.org/abs/2612.03587)
+[![AAAI 2027](https://img.shields.io/badge/AAAI-2027-2563eb)](https://aaai.org/conference/aaai/aaai-27/)
+[![Project Page](https://img.shields.io/badge/Project-Page-2ea44f)](https://kaihuatang.github.io/ExploratoryDecoding/)
+[![Paper PDF](https://img.shields.io/badge/Paper-PDF-888888)](assets/AAAI27_Exploratory_Decoding.pdf)
+
+**English** · [简体中文](README.zh-CN.md)
 
 Official implementation of **Exploratory Decoding: Navigating Continuous Behavioral Spaces for Diverse Open-Ended LLM Generation**, accepted at **AAAI 2027**.
 

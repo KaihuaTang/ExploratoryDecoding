@@ -1,6 +1,11 @@
 # Exploratory Decoding（探索式解码）
 
-[English](README.md) · **简体中文** · [项目主页](https://kaihuatang.github.io/ExploratoryDecoding/) · [论文 PDF](assets/AAAI27_Exploratory_Decoding.pdf)
+[![arXiv 2612.03587](https://img.shields.io/badge/arXiv-2612.03587-b31b1b)](https://arxiv.org/abs/2612.03587)
+[![AAAI 2027](https://img.shields.io/badge/AAAI-2027-2563eb)](https://aaai.org/conference/aaai/aaai-27/)
+[![项目主页](https://img.shields.io/badge/Project-Page-2ea44f)](https://kaihuatang.github.io/ExploratoryDecoding/)
+[![论文 PDF](https://img.shields.io/badge/Paper-PDF-888888)](assets/AAAI27_Exploratory_Decoding.pdf)
+
+[English](README.md) · **简体中文**
 
 **Exploratory Decoding: Navigating Continuous Behavioral Spaces for Diverse Open-Ended LLM Generation** 的官方实现。论文已被 **AAAI 2027** 录用。
 
