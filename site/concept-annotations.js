@@ -51,6 +51,8 @@ window.createConceptAnnotations = function (field) {
   const pause = field.querySelector(".surface-motion");
   let width, height, pauseRect;
   let current = -1, pinned = -1, lastMain, lastPoints;
+  let manual = -1, tourIndex = -1, sceneTime = 0, nextTourAt = 0;
+  const secondsPerConcept = 1;
 
   function measure(label) {
     label.width = label.chip.offsetWidth;
@@ -70,7 +72,7 @@ window.createConceptAnnotations = function (field) {
     labels.target.icon.textContent = icon;
     measure(labels.target);
   }
-  function select(index) {
+  function showDetail(index) {
     if (current === index) return;
     if (current >= 0) pins[current].setAttribute("aria-expanded", "false");
     current = index;
@@ -81,17 +83,27 @@ window.createConceptAnnotations = function (field) {
       pins[index].setAttribute("aria-expanded", "true");
       measure(detail);
     }
+  }
+  function select(index) {
+    manual = index;
+    nextTourAt = sceneTime + secondsPerConcept;
+    if (current === index) return;
+    showDetail(index);
     if (lastMain) draw(lastMain, lastPoints);
   }
   // An idle pointer can keep reading a label while its surface point moves.
   field.addEventListener("pointermove", (event) => {
-    if (pinned >= 0 || event.pointerType === "touch" || detail.chip.contains(event.target)) return;
-    const pin = event.target.closest(".concept-pin");
-    const focused = overlay.querySelector(".concept-pin:focus-visible");
-    select(pin ? Number(pin.dataset.index) : focused ? Number(focused.dataset.index) : -1);
+    if (pinned >= 0 || event.pointerType === "touch") return;
+    if (detail.chip.contains(event.target)) {
+      select(current);
+      return;
+    }
+    const pin = event.target.closest(".concept-pin") || overlay.querySelector(".concept-pin:focus-visible");
+    if (pin) select(Number(pin.dataset.index));
+    else if (manual >= 0) select(-1);
   });
   field.addEventListener("pointerleave", () => {
-    if (pinned < 0 && !pins.includes(document.activeElement)) select(-1);
+    if (manual >= 0 && pinned < 0 && !pins.includes(document.activeElement)) select(-1);
   });
   overlay.addEventListener("focusin", (event) => {
     if (!event.target.matches(".concept-pin")) return;
@@ -108,7 +120,7 @@ window.createConceptAnnotations = function (field) {
   });
   function dismiss() { pinned = -1; select(-1); }
   document.addEventListener("pointerdown", (event) => {
-    if (current >= 0 && !event.target.closest(".concept-pin, #concept-detail")) dismiss();
+    if (manual >= 0 && !event.target.closest(".concept-pin, #concept-detail")) dismiss();
   });
   document.addEventListener("keydown", (event) => {
     if (current >= 0 && event.key === "Escape") dismiss();
@@ -153,9 +165,16 @@ window.createConceptAnnotations = function (field) {
       ` rotate(${angle}rad) scaleX(${length})`;
     return best;
   }
-  function draw(main, points) {
+  function draw(main, points, seconds = sceneTime, playing = false) {
     lastMain = main;
     lastPoints = points;
+    sceneTime = seconds;
+    // Use the projection clock so pausing or scrolling away freezes the tour too.
+    if (playing && manual < 0 && sceneTime >= nextTourAt) {
+      tourIndex = (tourIndex + 1) % concepts.length;
+      showDetail(tourIndex);
+      nextTourAt = sceneTime + secondsPerConcept;
+    }
     const boxes = Object.values(main).map(({ sx, sy }) => ({ x: sx - 5, y: sy - 5, w: 10, h: 10 }));
     const occupied = [pauseRect, ...boxes];
     if (current >= 0) {

@@ -233,7 +233,7 @@
     marker(uj, sourceColor);
     marker(anchor, transferColor);
     marker(target, transferColor, true);
-    annotations.draw(marks, conceptPoints);
+    annotations.draw(marks, conceptPoints, seconds, playing);
   }
 
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
