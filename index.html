@@ -13,9 +13,11 @@
   <link rel="icon" type="image/png" href="site/icon.png">
   <link rel="canonical" href="https://kaihuatang.github.io/ExploratoryDecoding/">
   <link rel="preload" as="font" href="site/fonts/dm-sans.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site/page.css?v=manifold">
+  <link rel="stylesheet" href="site/page.css?v=concepts">
+  <link rel="stylesheet" href="site/concept-annotations.css">
   <link rel="stylesheet" href="site/results.css">
-  <script src="site/page.js?v=surface-trace" defer></script>
+  <script src="site/concept-annotations.js" defer></script>
+  <script src="site/page.js?v=concepts" defer></script>
   <script src="site/results.js" defer></script>
 </head>
 <body>
@@ -45,9 +47,21 @@
       <div class="field">
         <canvas id="surface" aria-hidden="true"></canvas>
         <button id="surface-motion" class="surface-motion" type="button" hidden aria-label="Pause projection" title="Pause projection"><span aria-hidden="true"></span></button>
-        <noscript><img src="site/media/concept-space.png" alt="A schematic projection of the prototype space and an extrapolated behavioral direction"></noscript>
+        <noscript><img src="site/media/concept-space.png" alt="Two parallel arrows on a folded concept surface. At γ = 0.50, half the Employee-to-Employer direction takes Student to Teacher in this illustration."></noscript>
       </div>
-      <figcaption><span class="space-label">Behavioral concept space <small>Schematic projection</small></span><label class="gamma" for="gamma">γ <input id="gamma" type="range" min="0" max="1" value="0.72" step="0.01" aria-label="Extrapolation magnitude gamma"><output id="gamma-value" for="gamma">0.72</output></label></figcaption>
+      <figcaption>
+        <span class="space-label">Illustrative concept space
+          <span class="space-equation" role="math" aria-label="Target equals anchor plus gamma times the direction from employee to employer">û = uₐ + γ(uⱼ − uᵢ)</span>
+        </span>
+        <div class="gamma">
+          <label for="gamma">γ</label>
+          <div class="gamma-axis">
+            <input id="gamma" type="range" min="0.25" max="1" step="0.25" value="0.50" aria-label="Extrapolation magnitude gamma" aria-valuetext="0.50, Teacher">
+            <span class="gamma-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
+          <output id="gamma-value" for="gamma" aria-hidden="true">0.50</output>
+        </div>
+      </figcaption>
     </figure>
   </div>
 </section>

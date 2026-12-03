@@ -1,0 +1,148 @@
+.concept-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --ice: #a1e7dd;
+  --lime: #ceff92;
+}
+.concept-pin,
+.concept-chip,
+.concept-lead {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.concept-pin {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #d0ffdb;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.concept-pin::before,
+.concept-pin::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+}
+.concept-pin::before {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #b5ffccbb;
+  border-radius: 50%;
+  background: #122d25cc;
+  box-shadow: 0 0 0 2px #9de5b210, 0 0 8px #96ffb24d;
+  transition: scale 140ms, border-color 140ms;
+}
+.concept-pin::after {
+  width: 3px;
+  height: 3px;
+  background: currentColor;
+  rotate: 45deg;
+}
+.concept-pin.far::before {
+  width: 8px;
+  height: 8px;
+  border-color: #abd9c17d;
+}
+.concept-pin[aria-expanded="true"]::before,
+.concept-pin:focus-visible::before {
+  scale: 1.4;
+  border-color: #eefff7;
+  box-shadow: 0 0 0 3px #a1e7dd21, 0 0 12px #a1e7dd66;
+}
+.concept-pin:focus-visible {
+  outline: 1px dashed var(--ice);
+  outline-offset: -2px;
+}
+.concept-chip {
+  --accent: var(--ice);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px 0 4px;
+  border: 1px solid #608a80;
+  border-radius: 8px;
+  color: #f0fbf6;
+  background: #102620;
+  box-shadow: 0 2px 7px #05100d66;
+  font: 550 13px/1 var(--sans);
+  white-space: nowrap;
+  user-select: none;
+}
+.concept-symbol {
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 18px;
+  color: var(--accent);
+  background: #aacdc215;
+  border-radius: 4px;
+  font: 400 12px/1 var(--mono);
+}
+.concept-chip.anchor {
+  --accent: var(--lime);
+  border-color: #7a995d;
+  background: #1b2b1b;
+}
+.concept-chip.target {
+  --accent: #253a17;
+  color: #17280e;
+  border-color: #deffb7;
+  background: var(--lime);
+  box-shadow: 0 0 14px #b8ff7233, 0 2px 8px #12201770;
+  font-weight: 700;
+}
+.concept-chip.target .concept-symbol { background: #45622c21; }
+.concept-emoji {
+  display: inline-grid;
+  place-items: center;
+  font: 14px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+.concept-lead {
+  width: 1px;
+  height: 1px;
+  background: var(--ice);
+  opacity: 0.78;
+  transform-origin: left center;
+}
+.concept-lead.anchor,
+.concept-lead.target { background: var(--lime); }
+.concept-chip.detail {
+  z-index: 3;
+  pointer-events: auto;
+  color: #152b24;
+  background: #edf5ec;
+  border-color: #effff3;
+  box-shadow: 0 3px 10px #08190c80;
+}
+.concept-chip.detail .concept-emoji {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: #d6e8d7;
+}
+.concept-chip[hidden],
+.concept-lead[hidden] { display: none; }
+.field .surface-motion { z-index: 4; }
+@media (max-width: 840px) {
+  .concept-chip {
+    gap: 4px;
+    height: 25px;
+    padding-right: 7px;
+    font-size: 11px;
+  }
+  .concept-symbol {
+    min-width: 17px;
+    height: 16px;
+    font-size: 11px;
+  }
+}

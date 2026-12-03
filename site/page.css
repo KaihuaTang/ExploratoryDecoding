@@ -373,6 +373,7 @@ a {
 }
 .surface-motion {
   position: absolute;
+  z-index: 3;
   right: 4%;
   bottom: 2%;
   width: 32px;
@@ -409,38 +410,90 @@ a {
 .space figcaption {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.1rem;
   justify-content: space-between;
-  border-top: 1px solid #a7c8ad47;
-  padding-top: 0.85rem;
-  margin-inline: 9% 2%;
-  color: #cedecf;
+  border-top: 1px solid #a7c8ad38;
+  padding-top: 0.8rem;
+  margin-inline: 4% 2%;
+  color: #dceade;
 }
-.space-label,
+.space-label {
+  display: grid;
+  gap: 0.16rem;
+  color: #adc4b5;
+  font-size: 0.68rem;
+  letter-spacing: 0.035em;
+}
+.space-equation {
+  color: #e0eee3;
+  font-size: 0.83rem;
+  letter-spacing: 0;
+}
 .gamma {
-  font-size: 0.75rem;
-  letter-spacing: 0.015em;
-}
-.space-label small {
-  display: block;
-  color: #92a797;
-  font-size: 0.7rem;
-  margin-top: 0.14rem;
-}
-.gamma {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.88rem;
+  gap: 0.55rem;
+  padding-inline: 0.62rem;
+  border: 1px solid #abcfa02f;
+  border-radius: 8px;
+  background: #15251c;
+  color: #d6edd7;
+}
+.space:has(.surface-motion[hidden]) .gamma {
+  display: none;
+}
+.gamma-axis {
+  position: relative;
+  width: clamp(4.8rem, 7.5vw, 7rem);
 }
 .gamma input {
-  width: clamp(55px, 7vw, 96px);
-  accent-color: var(--green);
-  height: 23px;
+  --progress: 33.333%;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  border-radius: 4px;
+  background: linear-gradient(to right, #baff93 var(--progress), #57715f var(--progress)) center / calc(100% - 14px) 3px no-repeat;
+  cursor: pointer;
+}
+.gamma input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #efffe7;
+  border-radius: 50%;
+  background: #baff93;
+  box-shadow: 0 0 7px #9aff695c;
+}
+.gamma input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #efffe7;
+  border-radius: 50%;
+  background: #baff93;
+  box-shadow: 0 0 7px #9aff695c;
+}
+.gamma-ticks {
+  position: absolute;
+  inset: calc(50% + 7px) 6px auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.gamma-ticks i {
+  width: 2px;
+  height: 3px;
+  border-radius: 1px;
+  background: #88a28c;
 }
 .gamma output {
-  min-width: 3.5ch;
-  font-size: 0.75rem;
+  min-width: 4ch;
+  text-align: right;
+  color: #c5f5af;
+  font-size: 0.76rem;
 }
 .section-lead {
   display: grid;
@@ -713,27 +766,35 @@ footer {
 .ed-results {
   width: min(100% - clamp(2.5rem, 9vw, 9rem), 83rem) !important;
 }
+@media (min-width: 841px) and (max-width: 930px) {
+  .field {
+    width: 100%;
+    margin: 0;
+  }
+}
 @media (max-width: 840px) {
   .bar {
     height: 58px;
     gap: 1rem;
   }
   .hero-body {
-    grid-template-columns: 53% 47%;
-    min-height: 600px;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+    padding-block: 3.2rem 2.2rem;
   }
   .hero h1 {
     font-size: clamp(4.3rem, 9vw, 6.6rem);
   }
   .field {
-    width: 128%;
-    margin-left: -12%;
-    height: 340px;
+    width: 100%;
+    margin: 0;
+    height: clamp(345px, 54vw, 430px);
+  }
+  .space {
+    margin-top: 1rem;
   }
   .space figcaption {
-    display: grid;
-    gap: 0.35rem;
-    margin-left: 7%;
+    margin-inline: 0;
   }
   .section-lead {
     gap: 2rem;
@@ -770,9 +831,7 @@ footer {
     width: 23px;
   }
   .hero-body {
-    grid-template-columns: 1fr;
     padding-block: 2.8rem 1.2rem;
-    min-height: auto;
   }
   .hero h1 {
     font-size: clamp(4.15rem, 14.7vw, 6.4rem);
@@ -789,21 +848,15 @@ footer {
     margin-top: 1.2rem;
   }
   .field {
-    height: clamp(235px, 61vw, 335px);
-    width: 100%;
-    margin: 0;
-  }
-  .space {
-    margin-top: 0.3rem;
+    height: clamp(270px, 76vw, 390px);
   }
   .space figcaption {
-    display: flex;
-    margin: 0 2%;
-    align-items: center;
-    padding-top: 0.5rem;
+    margin: 0;
+    padding-top: 0.7rem;
+    column-gap: 0.6rem;
   }
-  .space-label {
-    font-size: 0.7rem;
+  .space-equation {
+    font-size: 0.78rem;
   }
   .section-lead {
     grid-template-columns: 1fr;
@@ -892,8 +945,12 @@ footer {
   .bar {
     gap: 0.55rem;
   }
-  .gamma input {
-    width: 55px;
+  .gamma {
+    gap: 0.4rem;
+    padding-inline: 0.45rem;
+  }
+  .gamma-axis {
+    width: 4.5rem;
   }
   .foot {
     align-items: start;
